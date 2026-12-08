@@ -1,4 +1,6 @@
+
 from django.db import models
+from django.db.models.functions import Now
 
 
 class Perfil(models.Model):
@@ -15,13 +17,13 @@ class Perfil(models.Model):
 
 class Usuario(models.Model):
     id = models.AutoField(primary_key=True)
-
     perfil = models.ForeignKey(
         Perfil,
         on_delete=models.DO_NOTHING,
-        db_column="perfil_id"
+        db_column="perfil_id",
+        null=True,
+        blank=True
     )
-
     nome = models.CharField(max_length=100)
     email = models.CharField(max_length=100)
     senha = models.CharField(max_length=100)
@@ -32,13 +34,29 @@ class Usuario(models.Model):
 
     def __str__(self):
         return self.nome
+    
+    @property
+    def is_authenticated(self):
+        return True
+
+    @property
+    def is_anonymous(self):
+        return False
 
 
 class Cliente(models.Model):
     id = models.AutoField(primary_key=True)
     nome = models.CharField(max_length=100)
-    email = models.CharField(max_length=100, null=True, blank=True)
-    telefone = models.CharField(max_length=20, null=True, blank=True)
+    email = models.CharField(
+        max_length=100,
+        null=True,
+        blank=True
+    )
+    telefone = models.CharField(
+        max_length=20,
+        null=True,
+        blank=True
+    )
 
     class Meta:
         db_table = "clientes"
@@ -59,33 +77,36 @@ class Categoria(models.Model):
     def __str__(self):
         return self.nome
 
-# SERVIÇOS
 
 class Servico(models.Model):
     id = models.AutoField(primary_key=True)
-
     titulo = models.CharField(max_length=100)
-    descricao = models.TextField(null=True, blank=True)
-
+    descricao = models.TextField(
+        null=True,
+        blank=True
+    )
     cliente = models.ForeignKey(
         Cliente,
         on_delete=models.DO_NOTHING,
-        db_column="cliente_id"
+        db_column="cliente_id",
+        null=True,
+        blank=True
     )
-
     categoria = models.ForeignKey(
         Categoria,
         on_delete=models.DO_NOTHING,
-        db_column="categoria_id"
+        db_column="categoria_id",
+        null=True,
+        blank=True
     )
-
     criado_por = models.ForeignKey(
         Usuario,
         on_delete=models.DO_NOTHING,
         db_column="criado_por",
-        related_name="servicos_criados"
+        related_name="servicos_criados",
+        null=True,
+        blank=True
     )
-
     tecnico = models.ForeignKey(
         Usuario,
         on_delete=models.DO_NOTHING,
@@ -94,17 +115,21 @@ class Servico(models.Model):
         null=True,
         blank=True
     )
-
-    prioridade = models.CharField(max_length=20)
-
+    prioridade = models.CharField(
+        max_length=20,
+        null=True,
+        blank=True
+    )
     status = models.CharField(
         max_length=20,
-        default="ABERTO"
+        null=True,
+        blank=True,
+        db_default="ABERTO"
     )
-
     data_abertura = models.DateField(
-        auto_now_add=False,
-        null=True
+        null=True,
+        blank=True,
+        db_default=Now()
     )
 
     class Meta:
@@ -114,30 +139,36 @@ class Servico(models.Model):
     def __str__(self):
         return self.titulo
 
-# DESCRIÇÕES
 
 class Observacao(models.Model):
     id = models.AutoField(primary_key=True)
-
     servico = models.ForeignKey(
         Servico,
         on_delete=models.DO_NOTHING,
-        db_column="servico_id"
+        db_column="servico_id",
+        null=True,
+        blank=True
     )
-
     usuario = models.ForeignKey(
         Usuario,
         on_delete=models.DO_NOTHING,
-        db_column="usuario_id"
+        db_column="usuario_id",
+        null=True,
+        blank=True
     )
-
-    texto = models.TextField()
-
+    texto = models.TextField(
+        null=True,
+        blank=True
+    )
     data_registro = models.DateField(
-        auto_now_add=False,
-        null=True
+        null=True,
+        blank=True,
+        db_default=Now()
     )
 
     class Meta:
         db_table = "observacoes"
         managed = False
+
+    def __str__(self):
+        return f"Observação {self.id}"
